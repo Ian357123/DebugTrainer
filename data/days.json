@@ -1,0 +1,33 @@
+{
+ "2026-12-23": {
+  "problems": [
+   {
+    "id": "2026-12-23-1",
+    "title": "Night Shift",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 8,
+    "lines": 43,
+    "peek": "const int FREE_MINUTES = 15;\nconst int PRICE_PER_HOUR = 5;\n\nint toMinutes(string t)\n{\n  int h = stoi(t.substr(0, 2));\n  int m = stoi(t.substr(3, 2));\n  return h * 60 + m;\n}\n\nint main()"
+   },
+   {
+    "id": "2026-12-23-2",
+    "title": "Mircel's Cache",
+    "level": "medium",
+    "style": "County stage, grades 11-12",
+    "target": 15,
+    "lines": 130,
+    "peek": "const int MAX_ENTRIES = 50;\n\nstruct Entry {\n  string key;\n  int value;\n  int lastUsed;\n};\n\nclass Cache {\nprivate:\n  Entry entries[MAX_ENTRIES];"
+   },
+   {
+    "id": "2026-12-23-3",
+    "title": "ACVM-84",
+    "level": "hard",
+    "style": "National stage, grades 11-12",
+    "target": 35,
+    "lines": 247,
+    "peek": "const int MEMORY_SIZE = 16;\nconst int STEP_LIMIT = 100000;\n\nstruct Machine {\n  vector<long long> stack;\n  vector<int> calls;\n  long long memory[MEMORY_SIZE];\n  int pc = 0;\n  bool running = true;\n  string error;\n"
+   }
+  ]
+ }
+}
