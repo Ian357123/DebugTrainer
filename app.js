@@ -5,7 +5,7 @@ const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart
 const today = () => ymd(new Date());
 const nice = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 const LEVEL = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
-let db, days = [], tries = {}, P = null, A = null, ed, tab = 's', lang = store.get('lang') || 'ro', busy = false, marks = [];
+let db, days = [], bonus = {}, tries = {}, P = null, A = null, ed, tab = 's', lang = store.get('lang') || 'ro', busy = false, marks = [];
 const cache = {};
 
 /* ---------- saved data ---------- */
@@ -24,6 +24,7 @@ async function boot() {
   if (!db) { clearTimeout(slow); $('hp').textContent = 'The problems could not be loaded. Open this page on claude.ai while signed in.'; return; }
   const bad = e => { console.warn(e); if (!days.length) $('hp').textContent = 'The problems could not be loaded. Reload to try again.'; };
   db.collection('days').onSnapshot(s => { clearTimeout(slow); days = s.docs.map(d => ({ ...d.data(), date: d.id })).filter(d => d.date <= today() && Array.isArray(d.problems)).sort((a, b) => a.date < b.date ? 1 : -1); home(); route(); }, bad);
+  db.collection('bonus').onSnapshot(s => { bonus = Object.fromEntries(s.docs.map(d => [d.id, { ...d.data(), id: d.id }])); home(); }, e => console.warn(e));
   db.collection('attempts').onSnapshot(s => { for (const d of s.docs) { const v = d.data(), mine = store.get('try:' + d.id); tries[d.id] = P?.id === d.id && A ? A : mine && (mine.at || 0) > (v.at || 0) ? mine : { ...v }; } home(); }, bad);
 }
 
@@ -34,7 +35,7 @@ const site = () => {
   return {
     doc: path => ({ get: async () => { const v = await json('data/' + path + '.json'); return { exists: true, data: () => v }; }, set: async () => { setTimeout(home, 0); } }),
     collection: name => ({ onSnapshot(ok, bad) {
-      if (name === 'days') json('data/days.json').then(o => ok(list(o)), bad);
+      if (name !== 'attempts') json('data/' + name + '.json').then(o => ok(list(o)), bad);
       else { const o = {}; try { for (const k of Object.keys(localStorage)) if (k.startsWith('bg:try:')) o[k.slice(7)] = store.get(k.slice(3)); } catch {} ok(list(o)); }
     } }) };
 };
@@ -50,18 +51,26 @@ const state = p => tries[p.id]?.status || '';
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function home() {
   if (!days.length) { $('hp').textContent = 'No problems yet. The first set is on its way.'; return; }
-  const d = days[0], solved = x => x.problems.filter(p => state(p) === 'solved').length, done = solved(d);
+  const d = days[0], solved = x => x.problems.filter(p => state(p) === 'solved').length, set = d.problems.filter(p => p.level !== 'hard'), hard = days.flatMap(x => x.problems).find(p => p.level === 'hard');
+  const left = set.filter(p => state(p) !== 'solved').length, W = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
   $('hd').textContent = new Date(d.date + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  $('ht').textContent = done === 3 ? 'All fixed.' : done ? `${3 - done} still broken.` : 'Three broken programs.';
-  $('hp').textContent = done === 3 ? 'New ones arrive tomorrow morning.' : 'Read the statement, find every bug, pass the tests. The clock runs only while a problem is open.';
+  $('ht').textContent = !left ? 'All fixed.' : left < set.length ? `${left} still broken.` : `${W[left] || left} broken program${left > 1 ? 's' : ''}.`;
+  $('hp').textContent = !left ? 'New ones arrive tomorrow morning. The bonus problems are below if you want more.' : 'Read the statement, find every bug, pass the tests. The clock runs only while a problem is open.';
   let run = 0; for (const x of days) { if (solved(x)) run++; else if (x !== d) break; }
   $('streak').textContent = run > 1 ? `${run} sets in a row` : '';
-  const N = { easy: 1, medium: 2, hard: 3 }, next = d.problems.find(p => !['solved', 'shown'].includes(state(p)));
-  $('today').innerHTML = d.problems.map(p => { const s = state(p), a = tries[p.id], over = s === 'solved' || s === 'shown';
+  const N = { easy: 1, medium: 2, hard: 3 }, over = p => ['solved', 'shown'].includes(state(p)), next = set.find(p => !over(p)) || (hard && !over(hard) ? hard : null);
+  const card = (p, name) => { const s = state(p), a = tries[p.id];
     const st = s === 'solved' ? `<span class="st">Solved in ${mmss(a.secs)}</span>` : s === 'shown' ? '<span class="st no">Solution opened</span>' : s ? `In progress, ${mmss(a.secs)}` : `Aim for ${esc(p.target)} minutes`;
-    return `<article class="card prob ${s === 'solved' ? 'done' : ''}"><pre class="peek" aria-hidden="true">${esc(p.peek || '')}</pre><div class="in"><div class="lv">${[1, 2, 3].map(i => `<i class="${i <= N[p.level] ? 'on' : ''}"></i>`).join('')}${LEVEL[p.level] || ''}</div><h3>${esc(p.title)}</h3><div class="meta">${esc(p.lines)} lines, ${esc(p.style.split(',')[0].toLowerCase())}<br>${st}</div><button data-p="${esc(p.id)}" class="${p === next ? 'go' : ''}">${over ? 'Review' : s ? 'Continue' : 'Start'}</button></div></article>`; }).join('');
+    return `<article class="card prob ${s === 'solved' ? 'done' : ''}"><pre class="peek" aria-hidden="true">${esc(p.peek || '')}</pre><div class="in"><div class="lv">${[1, 2, 3].map(i => `<i class="${i <= N[p.level] ? 'on' : ''}"></i>`).join('')}${name || LEVEL[p.level] || ''}</div><h3>${esc(p.title)}</h3><div class="meta">${esc(p.lines)} lines, ${esc(p.style.split(',')[0].toLowerCase())}<br>${st}</div><button data-p="${esc(p.id)}" class="${p === next ? 'go' : ''}">${over(p) ? 'Review' : s ? 'Continue' : 'Start'}</button></div></article>`; };
+  $('today').innerHTML = set.map(p => card(p)).join('');
+  $('week').innerHTML = hard ? card(hard, 'Hard one of the week') : '';
+  const B = Object.values(bonus).sort((a, b) => a.id < b.id ? -1 : 1), fresh = l => B.filter(p => p.level === l && !tries[p.id]);
+  $('ask').innerHTML = Object.keys(LEVEL).map(l => { const n = fresh(l).length;
+    return n ? `<button data-b="${l}">Give me ${l === 'easy' ? 'an' : 'a'} ${l} one<small>${n} ready</small></button>` : `<a class="btn" target="_blank" rel="noopener" href="https://github.com/Ian357123/DebugTrainer/issues/new?title=${encodeURIComponent('Bonus request: ' + l)}&body=${encodeURIComponent('Please add more ' + l + ' bonus problems.')}">Ask for more ${l} ones<small>none left</small></a>`; }).join('');
+  $('bn').textContent = Object.keys(LEVEL).every(l => fresh(l).length) ? 'Extra problems for when the daily set is not enough. They open right away.' : 'Extra problems for when the daily set is not enough. Where none are left, the button opens a request on GitHub. The site owner\'s requests are filled with the next morning\'s set.';
+  $('blist').innerHTML = B.filter(p => tries[p.id]).map(p => `<button data-p="${esc(p.id)}">${esc(p.title)} <span class="${state(p) === 'solved' ? 'd' : state(p) === 'shown' ? 'n' : 'o'}">${state(p) === 'solved' ? 'solved' : state(p) === 'shown' ? 'opened' : 'in progress'}</span></button>`).join('');
   const by = Object.fromEntries(days.map(x => [x.date, x])), now = new Date(), mon = new Date(now); mon.setDate(now.getDate() - (now.getDay() + 6) % 7 - 77);
-  let cal = '', total = 0; for (let i = 0; i < 84; i++) { const c = new Date(mon); c.setDate(mon.getDate() + i); const k = ymd(c), x = by[k], n = x ? solved(x) : 0; total += n; cal += `<i class="${k > ymd(now) ? 'x' : x ? 'l' + n : ''}" title="${nice(k)}${x ? `: ${n} of 3 solved` : ''}"></i>`; }
+  let cal = '', total = 0; for (let i = 0; i < 84; i++) { const c = new Date(mon); c.setDate(mon.getDate() + i); const k = ymd(c), x = by[k], n = x ? solved(x) : 0; total += n; cal += `<i class="${k > ymd(now) ? 'x' : x ? 'l' + Math.ceil(3 * n / x.problems.length) : ''}" title="${nice(k)}${x ? `: ${n} of ${x.problems.length} solved` : ''}"></i>`; }
   $('cal').innerHTML = cal; $('cn').textContent = `${total} problem${total === 1 ? '' : 's'} solved. Each square is a day, and a fuller red means more of its set.`;
   const T = {}; for (const a of Object.values(tries)) if (a.status === 'solved' || a.status === 'shown') (a.tags || []).forEach((t, i) => { T[t] ??= [0, 0]; T[t][0]++; if ((a.slowed || []).includes(i)) T[t][1]++; });
   const L = Object.entries(T).sort((a, b) => b[1][1] / b[1][0] - a[1][1] / a[1][0] || b[1][0] - a[1][0]);
@@ -70,10 +79,12 @@ function home() {
   $('olds').hidden = days.length < 2;
   $('days').innerHTML = days.slice(1).map(x => `<div class="day"><b>${nice(x.date)}</b>${x.problems.map(p => `<button data-p="${esc(p.id)}">${esc(p.title)}${state(p) === 'solved' ? ' <span class="d">solved</span>' : state(p) === 'shown' ? ' <span class="n">opened</span>' : ''}</button>`).join('')}</div>`).join('');
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) location.hash = 'p-' + b.dataset.p; });
+document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) location.hash = 'p-' + b.dataset.p;
+  const q = e.target.closest('[data-b]'); if (q) { const p = Object.values(bonus).filter(x => x.level === q.dataset.b && !tries[x.id]).sort((a, b) => a.id < b.id ? -1 : 1)[0]; if (p) location.hash = 'p-' + p.id; } });
 
 /* ---------- opening a problem ---------- */
 async function route() {
+  if (location.hash.startsWith('#guide')) { if (P) { stash(); P = A = null; } $('home').hidden = $('solve').hidden = true; return; } // guide.js draws this view
   const id = /^#p-([\w-]+)$/.exec(location.hash)?.[1];
   if (!id) { if (P) { stash(); P = A = null; } $('solve').hidden = true; $('home').hidden = false; home(); return; }
   if (P?.id === id || !db) return;
@@ -122,7 +133,7 @@ function pane() {
     if (!over) h += `<h2>Stuck for good?</h2><p>Opening the solution ends this problem as not solved. It still counts towards what slows you down.</p><button id="give">Open the solution</button>`; }
   if (tab === 'd') h = !over ? '<h2>Solve it first</h2><p>The debrief lists every bug, the clue that gives it away and the fixed program. It opens once your code passes all tests, or when you open the solution from Hints.</p>' :
     `<h2>${A.status === 'solved' ? `Solved in ${mmss(A.secs)}` : 'Solution'}</h2><p>${A.submits} submission${A.submits === 1 ? '' : 's'}, ${A.hints} hint${A.hints === 1 ? '' : 's'}. There were ${P.bugs.length} bugs. Tick the ones that slowed you down.</p>` +
-    P.bugs.map((b, i) => `<div class="bug"><h3>${esc(b.title)}</h3><span class="lab">${esc(b.tag)}, line ${b.line} of the fixed program</span>${b.bad.trim() ? `<div class="lab">Broken</div>${block(dedent(b.bad))}` : ''}<div class="lab">Fixed</div>${block(dedent(b.good))}<p><b>The clue:</b> ${inl(b.clue)}</p><p>${inl(b.why)}</p><label><input type="checkbox" id="slow${i}" data-slow="${i}" ${A.slowed.includes(i) ? 'checked' : ''}>This one slowed me down</label></div>`).join('') +
+    P.bugs.map((b, i) => `<div class="bug"><h3>${esc(b.title)}</h3><span class="lab">${esc(b.tag)}, line ${b.line} of the fixed program</span>${b.bad.trim() && !b.good2 ? `<div class="lab">Broken</div>${block(dedent(b.bad))}` : ''}<div class="lab">Fixed</div>${block(dedent(b.good))}<p><b>The clue:</b> ${inl(b.clue)}</p><p>${inl(b.why)}</p><label><input type="checkbox" id="slow${i}" data-slow="${i}" ${A.slowed.includes(i) ? 'checked' : ''}>This one slowed me down</label></div>`).join('') +
     `<details><summary>The whole fixed program</summary>${block(P.good)}</details><p></p><button id="again">Start over from the broken code</button>`;
   $('pane').innerHTML = h;
 }

@@ -1,0 +1,56 @@
+{
+ "bonus-easy-01": {
+  "id": "bonus-easy-01",
+  "title": "Secret Santa",
+  "level": "easy",
+  "style": "Local stage, grades 11-12",
+  "target": 6,
+  "lines": 35,
+  "peek": "const int MAX_STUDENTS = 1001;\n\nint main()\n{\n  int n, giftTo[MAX_STUDENTS];\n  bool visited[MAX_STUDENTS] = {false};\n  int circles = 0, longest = 0, length = 0;\n\n  cin >> n;\n  for (int i = 1; i <= n; i++)\n    cin >> giftTo[i];"
+ },
+ "bonus-easy-02": {
+  "id": "bonus-easy-02",
+  "title": "Wrong Password",
+  "level": "easy",
+  "style": "Local stage, grades 11-12",
+  "target": 7,
+  "lines": 41,
+  "peek": "const int MIN_LENGTH = 8;\n\nvoid inspect(string password, bool &digit, bool upper, bool &lower)\n{\n  for (char c : password) {\n    if (c >= '0' && c <= '9')\n      digit = true;\n    if (c >= 'A' && c <= 'Z')\n      upper = true;\n    if (c >= 'a' || c <= 'z')\n      lower = true;"
+ },
+ "bonus-easy-03": {
+  "id": "bonus-easy-03",
+  "title": "Movie Night",
+  "level": "easy",
+  "style": "Local stage, grades 11-12",
+  "target": 7,
+  "lines": 32,
+  "peek": "int main()\n{\n  int rows, seats, k;\n  int hall[50][50];\n\n  cin >> rows >> seats >> k;\n  for (int i = 0; i < rows; i++)\n    for (int j = 0; j < seats; j++)\n      cin >> hall[i][j];\n\n  int together = 0;"
+ },
+ "bonus-medium-01": {
+  "id": "bonus-medium-01",
+  "title": "Exam Rooms",
+  "level": "medium",
+  "style": "County stage, grades 11-12",
+  "target": 13,
+  "lines": 78,
+  "peek": "struct Exam {\n  string name;\n  int start;\n  int end;\n};\n\nstruct Room {\n  int freeAt;\n  int minutes;\n};\n"
+ },
+ "bonus-medium-02": {
+  "id": "bonus-medium-02",
+  "title": "Undo, Undo, Redo",
+  "level": "medium",
+  "style": "County stage, grades 11-12",
+  "target": 14,
+  "lines": 95,
+  "peek": "class Editor {\nprivate:\n  string text;\n  vector<string> undoStack;\n  vector<string> redoStack;\n\n  void remember()\n  {\n    undoStack.push_back(text);\n  }\n"
+ },
+ "bonus-hard-01": {
+  "id": "bonus-hard-01",
+  "title": "Mind the Gap",
+  "level": "hard",
+  "style": "National stage, grades 11-12",
+  "target": 35,
+  "lines": 184,
+  "peek": "const int CHANGE_TIME = 4;\nconst int INF = 1000000000;\n\nstruct Cost {\n  int time;\n  int changes;\n\n  bool operator<(const Cost &other) const\n  {\n    return time < other.time || changes < other.changes;\n  }"
+ }
+}

@@ -1,5 +1,5 @@
 // Runs a compiled program (WebAssembly, WASI preview 1) with text input, and returns what it printed.
-export const FLAGS = ['-std=c++17', '-O1', '-Wall', '-Wno-overloaded-virtual', '-Wno-vla-cxx-extension', '-fno-exceptions',
+export const FLAGS = ['-std=c++17', '-O1', '-Wall', '-Wno-overloaded-virtual', '-Wno-tautological-overlap-compare', '-Wno-vla-cxx-extension', '-fno-exceptions',
   '-ftrivial-auto-var-init=pattern', '-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE',
   '-Wl,-z,stack-size=8388608', '-Wl,--stack-first'];
 class Stop extends Error {}
