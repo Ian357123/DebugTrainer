@@ -29,5 +29,45 @@
     "peek": "const int MEMORY_SIZE = 16;\nconst int STEP_LIMIT = 100000;\n\nstruct Machine {\n  vector<long long> stack;\n  vector<int> calls;\n  long long memory[MEMORY_SIZE];\n  int pc = 0;\n  bool running = true;\n  string error;\n"
    }
   ]
+ },
+ "2026-12-24": {
+  "problems": [
+   {
+    "id": "2026-12-24-1",
+    "title": "Carol Money",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 6,
+    "lines": 35,
+    "peek": "int main()\n{\n  int houses, carolers;\n  cin >> houses >> carolers;\n\n  int total = 0;\n  int closed = 0;\n  int best = 0, bestHouse = 0;\n\n  for (int house = 1; house <= houses; house++) {\n    int amount;"
+   },
+   {
+    "id": "2026-12-24-2",
+    "title": "Sarmale Contest",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 6,
+    "lines": 48,
+    "peek": "const int MAX_PER_ROUND = 100;\n\nstruct Contestant {\n  string name;\n  int total;\n  int weakest;\n};\n\nvoid eat(const Contestant &c, int amount)\n{\n  c.total += amount;"
+   },
+   {
+    "id": "2026-12-24-3",
+    "title": "Smart Lights",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 8,
+    "lines": 47,
+    "peek": "string nextSecond(const string &lights)\n{\n  int n = lights.size();\n  string next = lights;\n\n  for (int i = 0; i < n; i++) {\n    int left = (i + 1) % n;\n    if (next[left] == '1')\n      next[i] = flip(lights[i]);\n  }\n"
+   },
+   {
+    "id": "2026-12-24-4",
+    "title": "Last-Minute Gift",
+    "level": "medium",
+    "style": "County stage, grades 11-12",
+    "target": 15,
+    "lines": 105,
+    "peek": "const int DROW[4] = {-1, 0, 1, 0};\nconst int DCOL[4] = {0, 1, 1, -1};\n\nstruct Cell {\n  int row;\n  int col;\n};\n\nclass Mall {\n  int rows, cols;\n  vector<string> map;"
+   }
+  ]
  }
 }
