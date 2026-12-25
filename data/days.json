@@ -69,5 +69,45 @@
     "peek": "const int DROW[4] = {-1, 0, 1, 0};\nconst int DCOL[4] = {0, 1, 1, -1};\n\nstruct Cell {\n  int row;\n  int col;\n};\n\nclass Mall {\n  int rows, cols;\n  vector<string> map;"
    }
   ]
+ },
+ "2026-12-25": {
+  "problems": [
+   {
+    "id": "2026-12-25-1",
+    "title": "New Phone",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 7,
+    "lines": 60,
+    "peek": "const int FULL = 100;\nconst int MINUTES_PER_PERCENT = 4;\nconst int CHARGE_PER_MINUTE = 2;\n\nclass Battery {\n  int percent;\n  int lowest;\n\npublic:\n  Battery(int percent)\n  {"
+   },
+   {
+    "id": "2026-12-25-2",
+    "title": "Notes Under the Table",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 7,
+    "lines": 38,
+    "peek": "int main()\n{\n  int notes;\n  cin >> notes;\n\n  while (notes--) {\n    int shift;\n    string text;\n    cin >> shift;\n    getline(cin, text);\n"
+   },
+   {
+    "id": "2026-12-25-3",
+    "title": "Snowball Fight",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 7,
+    "lines": 45,
+    "peek": "struct Player {\n  string name;\n  int hits;\n  int taken;\n};\n\nint points(const Player &p)\n{\n  return 3 * (p.hits - p.taken);\n}\n"
+   },
+   {
+    "id": "2026-12-25-4",
+    "title": "Model Train",
+    "level": "medium",
+    "style": "County stage, grades 11-12",
+    "target": 16,
+    "lines": 127,
+    "peek": "const int MAX_WEIGHT = 1000;\n\nstruct Wagon {\n  Wagon *next;\n  int weight;\n  string name;\n};\n\nclass Train {\n  Wagon *head = nullptr;\n  Wagon *tail = nullptr;"
+   }
+  ]
  }
 }
