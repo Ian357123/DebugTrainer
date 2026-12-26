@@ -109,5 +109,54 @@
     "peek": "const int MAX_WEIGHT = 1000;\n\nstruct Wagon {\n  Wagon *next;\n  int weight;\n  string name;\n};\n\nclass Train {\n  Wagon *head = nullptr;\n  Wagon *tail = nullptr;"
    }
   ]
+ },
+ "2026-12-26": {
+  "problems": [
+   {
+    "id": "2026-12-26-1",
+    "title": "Gift Returns",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 7,
+    "lines": 40,
+    "peek": "const int RETURN_DAYS = 30;\nconst int MONTH_DAYS[13] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};\n\nbool isLeap(int year)\n{\n  return (year % 4 == 0 && year % 100 == 0) || year % 400 == 0;\n}\n\n// days from 1 January 2000 to the given date\nint dayNumber(int day, int month, int year)\n{"
+   },
+   {
+    "id": "2026-12-26-2",
+    "title": "Family Photo",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 6,
+    "lines": 48,
+    "peek": "struct Person {\n  string name;\n  int height;\n};\n\nvector<Person> readLine()\n{\n  int n;\n  cin >> n;\n  vector<Person> line(n);\n  for (Person &p : line)"
+   },
+   {
+    "id": "2026-12-26-3",
+    "title": "Holiday Calories",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 7,
+    "lines": 31,
+    "peek": "int main()\n{\n  int n, questions;\n  cin >> n >> questions;\n\n  // eaten[i] = calories in the first i meals\n  vector<int> eaten(n + 1, 0);\n  for (int i = 1; i <= n; i++) {\n    int calories;\n    cin >> calories;\n    eaten[i] = eaten[i - 1] + calories;"
+   },
+   {
+    "id": "2026-12-26-4",
+    "title": "Ski Passes",
+    "level": "medium",
+    "style": "County stage, grades 11-12",
+    "target": 15,
+    "lines": 116,
+    "peek": "const int DAY_PRICE = 150;\nconst int HOUR_PRICE = 35;\nconst int POINT_PRICE = 2;\nconst int DISCOUNT_FROM = 100;\n\n// a plain pass is valid all day\nclass Pass {\n  int rides = 0;\n\npublic:\n  virtual ~Pass() {}"
+   },
+   {
+    "id": "2026-12-26-5",
+    "title": "Grandma's Spreadsheet",
+    "level": "hard",
+    "style": "National stage, grades 11-12",
+    "target": 35,
+    "lines": 197,
+    "peek": "const int COLUMNS = 10;\nconst int ROWS = 20;\n\n// a larger number hides a smaller one\nenum Error { NONE = 0, DIV0 = 1, CYCLE = 2 };\n\nstruct Result {\n  long long value;\n  int error;\n};\n"
+   }
+  ]
  }
 }
