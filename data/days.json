@@ -158,5 +158,45 @@
     "peek": "const int COLUMNS = 10;\nconst int ROWS = 20;\n\n// a larger number hides a smaller one\nenum Error { NONE = 0, DIV0 = 1, CYCLE = 2 };\n\nstruct Result {\n  long long value;\n  int error;\n};\n"
    }
   ]
+ },
+ "2026-12-27": {
+  "problems": [
+   {
+    "id": "2026-12-27-1",
+    "title": "Lucky Tickets",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 7,
+    "lines": 44,
+    "peek": "int digitSum(int n)\n{\n  int sum = 0;\n  while (n > 9) {\n    sum += n % 10;\n    n /= 10;\n  }\n  return sum;\n}\n\nbool isLucky(int ticket)"
+   },
+   {
+    "id": "2026-12-27-2",
+    "title": "Mom's Package",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 8,
+    "lines": 38,
+    "peek": "int pack(const vector<int> &items, int i, int space)\n{\n  if (i == (int)items.size())\n    return 0;\n\n  int without = pack(items, i + 1, space);\n  if (items[i] >= space)\n    return without;\n\n  int with = items[i] + pack(items, i + 1, space);\n  return max(with, without);"
+   },
+   {
+    "id": "2026-12-27-3",
+    "title": "Brackets on the Train",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 8,
+    "lines": 45,
+    "peek": "int main()\n{\n  int lines;\n  cin >> lines;\n\n  string open;\n  while (lines--) {\n    string line;\n    cin >> line;\n\n    int wrong = 0;"
+   },
+   {
+    "id": "2026-12-27-4",
+    "title": "Same Old Wishes",
+    "level": "medium",
+    "style": "County stage, grades 11-12",
+    "target": 14,
+    "lines": 94,
+    "peek": "struct Node {\n  string word;\n  int count;\n  Node *left;\n  Node *right;\n\n  Node(const string &word) : word(word), count(0), left(nullptr), right(nullptr) {}\n};\n\n// keeps only the letters, in lowercase\nstring clean(const string &text)"
+   }
+  ]
  }
 }
