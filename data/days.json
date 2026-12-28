@@ -198,5 +198,45 @@
     "peek": "struct Node {\n  string word;\n  int count;\n  Node *left;\n  Node *right;\n\n  Node(const string &word) : word(word), count(0), left(nullptr), right(nullptr) {}\n};\n\n// keeps only the letters, in lowercase\nstring clean(const string &text)"
    }
   ]
+ },
+ "2026-12-28": {
+  "problems": [
+   {
+    "id": "2026-12-28-1",
+    "title": "Corridor Lights",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 7,
+    "lines": 50,
+    "peek": "const int ROOMS = 16;\n\nclass Panel {\n  int state = 0; // bit i is 1 if the light in room i is on\n\npublic:\n  void turnOn(int room) { state |= 1 << room; }\n  void turnOff(int room) { state ^= 1 << room; }\n  void toggle(int room) { state ^= 1 << room; }\n\n  bool isOn(int room) const { return state & (1 << room) != 0; }"
+   },
+   {
+    "id": "2026-12-28-2",
+    "title": "Sideways Photos",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 7,
+    "lines": 37,
+    "peek": "int main()\n{\n  int rows, columns, turns;\n  cin >> rows >> columns >> turns;\n\n  vector<string> picture(rows);\n  for (string &line : picture)\n    cin >> line;\n\n  turns %= 4;\n  for (int i = 0; i < turns; i++)"
+   },
+   {
+    "id": "2026-12-28-3",
+    "title": "Network Cables",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 8,
+    "lines": 37,
+    "peek": "bool enough(const vector<int> &cables, int length, int needed)\n{\n  int pieces = 0;\n  for (int cable : cables)\n    pieces += cable / length;\n  return pieces > needed;\n}\n\nint main()\n{\n  int n, needed;"
+   },
+   {
+    "id": "2026-12-28-4",
+    "title": "The Dorm Printer",
+    "level": "medium",
+    "style": "County stage, grades 11-12",
+    "target": 17,
+    "lines": 101,
+    "peek": "const int CAPACITY = 4;\nconst int SECONDS_PER_PAGE = 2;\n\n// a queue in a circular array\ntemplate <typename T>\nclass Queue {\n  T items[CAPACITY];\n  int first = 0;\n  int count = 0;\n\npublic:"
+   }
+  ]
  }
 }
