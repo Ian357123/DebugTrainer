@@ -238,5 +238,45 @@
     "peek": "const int CAPACITY = 4;\nconst int SECONDS_PER_PAGE = 2;\n\n// a queue in a circular array\ntemplate <typename T>\nclass Queue {\n  T items[CAPACITY];\n  int first = 0;\n  int count = 0;\n\npublic:"
    }
   ]
+ },
+ "2026-12-29": {
+  "problems": [
+   {
+    "id": "2026-12-29-1",
+    "title": "Roman New Year",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 6,
+    "lines": 48,
+    "peek": "int valueOf(char digit)\n{\n  int value = 0;\n  switch (digit) {\n  case 'I': value = 1; break;\n  case 'V': value = 5; break;\n  case 'X': value = 10; break;\n  case 'L': value = 50;\n  case 'C': value = 100; break;\n  case 'D': value = 500; break;\n  case 'M': value = 1000; break;"
+   },
+   {
+    "id": "2026-12-29-2",
+    "title": "Fireworks Shelf",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 7,
+    "lines": 44,
+    "peek": "struct Firework {\n  string name;\n  int height;\n};\n\n// insertion sort, returns how many moves were needed\nint sortByHeight(vector<Firework> &fireworks)\n{\n  int moves = 0;\n  for (int i = 1; i < (int)fireworks.size(); i++) {\n    Firework current = fireworks[i];"
+   },
+   {
+    "id": "2026-12-29-3",
+    "title": "Champagne Change",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 8,
+    "lines": 31,
+    "peek": "const int IMPOSSIBLE = 2147483647;\n\nint main()\n{\n  int kinds, sum;\n  cin >> kinds >> sum;\n\n  vector<int> notes(kinds);\n  for (int &note : notes)\n    cin >> note;\n"
+   },
+   {
+    "id": "2026-12-29-4",
+    "title": "New Year Punch",
+    "level": "medium",
+    "style": "County stage, grades 11-12",
+    "target": 16,
+    "lines": 108,
+    "peek": "class Fraction {\n  long long num;\n  long long den;\n\npublic:\n  Fraction() : num(0), den(0) {}\n\n  Fraction(long long n, long long d) : num(n), den(d)\n  {\n    num /= gcd(num, den);\n    den /= gcd(num, den);"
+   }
+  ]
  }
 }
