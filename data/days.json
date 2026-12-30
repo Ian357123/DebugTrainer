@@ -278,5 +278,45 @@
     "peek": "class Fraction {\n  long long num;\n  long long den;\n\npublic:\n  Fraction() : num(0), den(0) {}\n\n  Fraction(long long n, long long d) : num(n), den(d)\n  {\n    num /= gcd(num, den);\n    den /= gcd(num, den);"
    }
   ]
+ },
+ "2026-12-30": {
+  "problems": [
+   {
+    "id": "2026-12-30-1",
+    "title": "Prime Raffle",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 7,
+    "lines": 41,
+    "peek": "const int MAX_TICKET = 1000000;\n\n// prime[i] tells whether i is prime\nvector<bool> findPrimes()\n{\n  vector<bool> prime(MAX_TICKET + 1, true);\n\n  for (int i = 2; i <= MAX_TICKET; i++) {\n    if (!prime[i])\n      continue;\n    for (int j = i * i; j <= MAX_TICKET; j += 2 * i)"
+   },
+   {
+    "id": "2026-12-30-2",
+    "title": "The DJ's Playlist",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 7,
+    "lines": 34,
+    "peek": "int main()\n{\n  int n;\n  cin >> n;\n\n  map<string, int> lastSeen; // artist -> position of the latest song\n  int start = 1;             // first song of the current stretch\n  int best = 0, bestStart = 1;\n\n  for (int i = 1; i <= n; i++) {\n    string artist;"
+   },
+   {
+    "id": "2026-12-30-3",
+    "title": "The Guest List",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 8,
+    "lines": 62,
+    "peek": "class GuestList {\n  string *names;\n  int count;\n  int capacity;\n\n  void grow()\n  {\n    string *bigger = new string[capacity * 2];\n    delete[] names;\n    for (int i = 0; i < count; i++)\n      bigger[i] = names[i];"
+   },
+   {
+    "id": "2026-12-30-4",
+    "title": "Who Knows Whom",
+    "level": "medium",
+    "style": "County stage, grades 11-12",
+    "target": 16,
+    "lines": 91,
+    "peek": "class Party {\n  map<string, int> numbers; // name -> number of the person\n  vector<int> leader;       // whom each person follows; a group's leader follows himself\n  vector<int> members;      // size of the group, kept only for leaders\n\n  int numberOf(const string &name)\n  {\n    if (numbers.count(name) == 0) {\n      int next = leader.size();\n      numbers[name] = next;\n      leader.push_back(next);"
+   }
+  ]
  }
 }
