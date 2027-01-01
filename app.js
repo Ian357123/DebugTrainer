@@ -47,23 +47,39 @@ $('pgo').onclick = () => { try { const L = JSON.parse($('ptext').value); if (!Ar
 $('theme').onclick = () => { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark ? 'light' : 'dark'; store.set('theme', r.dataset.theme); };
 
 /* ---------- home ---------- */
+let picks = [], sel = '';
+const over = p => ['solved', 'shown'].includes(state(p));
+function stage() { // the picker and the broken program behind it
+  const p = picks.find(x => x.id === sel); if (!p) return; const s = state(p), a = tries[p.id];
+  $('cfg').innerHTML = picks.map(x => `${x.level === 'hard' ? '<i></i>' : ''}<button data-s="${esc(x.id)}" aria-pressed="${x.id === sel}">${x.level === 'hard' ? 'hard one of the week' : LEVEL[x.level].toLowerCase()}${state(x) === 'solved' ? '<b aria-label="solved">&#10003;</b>' : state(x) === 'shown' ? '<b class="no" aria-label="solution opened">&times;</b>' : ''}</button>`).join('');
+  const st = s === 'solved' ? `solved in ${mmss(a.secs)}` : s === 'shown' ? 'solution opened' : s ? `in progress, ${mmss(a.secs)}` : `aim for ${esc(p.target)} minutes`;
+  const h = `<pre class="peek ${s === 'solved' ? 'lit' : ''}" aria-hidden="true">${esc(p.peek || '').split('\n').map((l, i) => `<span style="--i:${i}">${i ? '' : '<u></u>'}${l || ' '}</span>`).join('')}</pre><div class="about"><div><h2>${esc(p.title)}</h2><p>${esc(p.lines)} lines, ${esc(p.style.split(',')[0].toLowerCase())}, ${st}</p></div><button data-p="${esc(p.id)}" class="go">${over(p) ? 'Review' : s ? 'Continue' : 'Start'}</button><p class="keys"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> choose <kbd>enter</kbd> ${over(p) ? 'review' : 'start'}</p></div>`;
+  if (stage.was !== h) $('stage').innerHTML = stage.was = h;
+}
+const choose = id => { sel = id; stage(); document.querySelector(`[data-s="${id}"]`)?.focus({ preventScroll: true }); };
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return; const t = e.target;
+  if (!$('home').hidden && (t === document.body || t.dataset?.s)) {
+    const i = picks.findIndex(p => p.id === sel), to = { ArrowLeft: i - 1, ArrowRight: i + 1 }[e.key];
+    if (picks[to]) { e.preventDefault(); choose(picks[to].id); }
+    if (e.key === 'Enter' && sel && !(t.dataset?.s && t.dataset.s !== sel)) { e.preventDefault(); location.hash = 'p-' + sel; }
+  } else if (!$('win').hidden && !$('solve').hidden) {
+    if (e.key === 'Escape') { e.preventDefault(); location.hash = ''; }
+    if (e.key === 'Enter' && !t.closest?.('button,a,input,summary')) { e.preventDefault(); $('next')?.click(); }
+  } else if (e.key === 'Escape' && !$('solve').hidden && $('ed').contains(t)) $('run').focus(); // a way out of the editor, where Tab indents
+});
 const state = p => tries[p.id]?.status || '';
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function home() {
   if (!days.length) { $('hp').textContent = 'No problems yet. The first set is on its way.'; return; }
   const d = days[0], solved = x => x.problems.filter(p => state(p) === 'solved').length, set = d.problems.filter(p => p.level !== 'hard'), hard = days.flatMap(x => x.problems).find(p => p.level === 'hard');
   const left = set.filter(p => state(p) !== 'solved').length, W = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
-  $('hd').textContent = new Date(d.date + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  $('ht').textContent = !left ? 'All fixed.' : left < set.length ? `${left} still broken.` : `${W[left] || left} broken program${left > 1 ? 's' : ''}.`;
-  $('hp').textContent = !left ? 'New ones arrive tomorrow morning. The bonus problems are below if you want more.' : 'Read the statement, find every bug, pass the tests. The clock runs only while a problem is open.';
+  $('ht').textContent = !left ? 'All fixed' : left < set.length ? `${left} still broken` : `${W[left] || left} broken program${left > 1 ? 's' : ''}`;
+  $('hp').textContent = new Date(d.date + 'T12:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (left ? '' : '. New ones arrive tomorrow morning.');
   let run = 0; for (const x of days) { if (solved(x)) run++; else if (x !== d) break; }
   $('streak').textContent = run > 1 ? `${run} sets in a row` : '';
-  const N = { easy: 1, medium: 2, hard: 3 }, over = p => ['solved', 'shown'].includes(state(p)), next = set.find(p => !over(p)) || (hard && !over(hard) ? hard : null);
-  const card = (p, name) => { const s = state(p), a = tries[p.id];
-    const st = s === 'solved' ? `<span class="st">Solved in ${mmss(a.secs)}</span>` : s === 'shown' ? '<span class="st no">Solution opened</span>' : s ? `In progress, ${mmss(a.secs)}` : `Aim for ${esc(p.target)} minutes`;
-    return `<article class="card prob ${s === 'solved' ? 'done' : ''}"><pre class="peek" aria-hidden="true">${esc(p.peek || '')}</pre><div class="in"><div class="lv">${[1, 2, 3].map(i => `<i class="${i <= N[p.level] ? 'on' : ''}"></i>`).join('')}${name || LEVEL[p.level] || ''}</div><h3>${esc(p.title)}</h3><div class="meta">${esc(p.lines)} lines, ${esc(p.style.split(',')[0].toLowerCase())}<br>${st}</div><button data-p="${esc(p.id)}" class="${p === next ? 'go' : ''}">${over(p) ? 'Review' : s ? 'Continue' : 'Start'}</button></div></article>`; };
-  $('today').innerHTML = set.map(p => card(p)).join('');
-  $('week').innerHTML = hard ? card(hard, 'Hard one of the week') : '';
+  picks = [...set, ...(hard ? [hard] : [])]; if (!picks.some(p => p.id === sel)) sel = (picks.find(p => !over(p)) || picks[0]).id;
+  stage();
   const B = Object.values(bonus).sort((a, b) => a.id < b.id ? -1 : 1), fresh = l => B.filter(p => p.level === l && !tries[p.id]);
   $('ask').innerHTML = Object.keys(LEVEL).map(l => { const n = fresh(l).length;
     return n ? `<button data-b="${l}">Give me ${l === 'easy' ? 'an' : 'a'} ${l} one<small>${n} ready</small></button>` : `<a class="btn" target="_blank" rel="noopener" href="https://github.com/Ian357123/DebugTrainer/issues/new?title=${encodeURIComponent('Bonus request: ' + l)}&body=${encodeURIComponent('Please add more ' + l + ' bonus problems.')}">Ask for more ${l} ones<small>none left</small></a>`; }).join('');
@@ -71,7 +87,7 @@ function home() {
   $('blist').innerHTML = B.filter(p => tries[p.id]).map(p => `<button data-p="${esc(p.id)}">${esc(p.title)} <span class="${state(p) === 'solved' ? 'd' : state(p) === 'shown' ? 'n' : 'o'}">${state(p) === 'solved' ? 'solved' : state(p) === 'shown' ? 'opened' : 'in progress'}</span></button>`).join('');
   const by = Object.fromEntries(days.map(x => [x.date, x])), now = new Date(), mon = new Date(now); mon.setDate(now.getDate() - (now.getDay() + 6) % 7 - 77);
   let cal = '', total = 0; for (let i = 0; i < 84; i++) { const c = new Date(mon); c.setDate(mon.getDate() + i); const k = ymd(c), x = by[k], n = x ? solved(x) : 0; total += n; cal += `<i class="${k > ymd(now) ? 'x' : x ? 'l' + Math.ceil(3 * n / x.problems.length) : ''}" title="${nice(k)}${x ? `: ${n} of ${x.problems.length} solved` : ''}"></i>`; }
-  $('cal').innerHTML = cal; $('cn').textContent = `${total} problem${total === 1 ? '' : 's'} solved. Each square is a day, and a fuller red means more of its set.`;
+  $('cal').innerHTML = cal; $('cn').textContent = `${total} problem${total === 1 ? '' : 's'} solved. Each square is a day, and a fuller yellow means more of its set.`;
   const T = {}; for (const a of Object.values(tries)) if (a.status === 'solved' || a.status === 'shown') (a.tags || []).forEach((t, i) => { T[t] ??= [0, 0]; T[t][0]++; if ((a.slowed || []).includes(i)) T[t][1]++; });
   const L = Object.entries(T).sort((a, b) => b[1][1] / b[1][0] - a[1][1] / a[1][0] || b[1][0] - a[1][0]);
   $('wn').textContent = L.length ? 'How often you marked each bug type as slow in the debrief.' : 'Finish a problem and tick the bugs that slowed you down. They add up here by type.';
@@ -80,6 +96,7 @@ function home() {
   $('days').innerHTML = days.slice(1).map(x => `<div class="day"><b>${nice(x.date)}</b>${x.problems.map(p => `<button data-p="${esc(p.id)}">${esc(p.title)}${state(p) === 'solved' ? ' <span class="d">solved</span>' : state(p) === 'shown' ? ' <span class="n">opened</span>' : ''}</button>`).join('')}</div>`).join('');
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) location.hash = 'p-' + b.dataset.p;
+  const k = e.target.closest('[data-s]'); if (k) choose(k.dataset.s);
   const q = e.target.closest('[data-b]'); if (q) { const p = Object.values(bonus).filter(x => x.level === q.dataset.b && !tries[x.id]).sort((a, b) => a.id < b.id ? -1 : 1)[0]; if (p) location.hash = 'p-' + p.id; } });
 
 /* ---------- opening a problem ---------- */
@@ -95,9 +112,9 @@ async function route() {
     if (P) stash();
     const mine = store.get('try:' + id); let a = tries[id]; if (mine && (!a || (mine.at || 0) > (a.at || 0))) a = mine;
     P = p; A = a ? { ...a, code: a.code ?? p.src } : { id, title: p.title, level: p.level, tags: p.bugs.map(b => b.tag), status: 'open', secs: 0, submits: 0, hints: 0, slowed: [], code: p.src, started: Date.now() };
-    $('home').hidden = true; $('solve').hidden = false; scrollTo(0, 0);
+    A.runs ??= []; $('home').hidden = true; $('solve').hidden = false; unwin(); seq++; clearTimeout(soon); scrollTo(0, 0);
     $('pt').textContent = p.title; $('pg').textContent = `${LEVEL[p.level]}, aim for ${p.target} min`;
-    tab = A.status === 'open' ? 's' : 'd'; editor(A.code); pane(); clock(); result('<p class="note">Run examples to compile and try the examples. Submit runs every test, like the real judge. Failed submissions cost nothing.</p>' + custom()); toolchain().catch(() => {});
+    tab = A.status === 'open' ? 's' : 'd'; editor(A.code); pane(); clock(); segs(p.tests.filter(t => t.ex)); say(tcText); result('<p class="note">Edit the program and the examples run by themselves. Submit runs every test, like the real judge. Failed submissions cost nothing.</p>' + custom()); changes(); toolchain().catch(() => {});
   } catch (e) { console.warn(e); location.hash = ''; }
 }
 addEventListener('hashchange', route);
@@ -111,7 +128,8 @@ function editor(text) {
       ed = CodeMirror($('ed'), { mode: 'text/x-c++src', lineNumbers: true, indentUnit: 4, tabSize: 4, indentWithTabs: true, matchBrackets: true, autoCloseBrackets: true, extraKeys: { 'Ctrl-Enter': () => go(false), 'Cmd-Enter': () => go(false), 'Shift-Ctrl-Enter': () => go(true), 'Shift-Cmd-Enter': () => go(true), 'Ctrl-/': 'toggleComment', 'Cmd-/': 'toggleComment' } });
       ed.getInputField().setAttribute('aria-label', 'Program source');
     } else { const t = document.createElement('textarea'); t.className = 'plain'; t.spellcheck = false; $('ed').append(t); ed = { getValue: () => t.value, setValue: v => { t.value = v; }, on: (_, f) => t.addEventListener('input', f), refresh() {} }; }
-    ed.on('change', () => { if (A) { A.code = code(); A.at = Date.now(); store.set('try:' + A.id, A); } });
+    ed.on('change', () => { if (A) { A.code = code(); A.at = Date.now(); store.set('try:' + A.id, A); later(); } });
+    caret();
   }
   const keep = A; A = null; ed.setValue(text); ed.clearHistory?.(); A = keep; setTimeout(() => ed.refresh(), 0);
 }
@@ -143,7 +161,7 @@ $('lang').onclick = () => { lang = lang === 'ro' ? 'en' : 'ro'; store.set('lang'
 $('pane').addEventListener('click', e => { const id = e.target.id;
   if (id === 'hint') { A.hints++; save(A); pane(); }
   if (id === 'give') { if (e.target.dataset.sure) { A.status = 'shown'; A.done = Date.now(); A.slowed = P.bugs.map((_, i) => i); save(A); tab = 'd'; pane(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Yes, end it and show me'; e.target.className = 'go'; } }
-  if (id === 'again') { if (e.target.dataset.sure) { editor(P.src); A.code = P.src; save(A); result('<p class="note">Back to the broken program. Your first result stays saved.</p>' + custom()); tab = 's'; pane(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Yes, replace my code'; } } });
+  if (id === 'again') { if (e.target.dataset.sure) { editor(P.src); A.code = P.src; save(A); changes(); segs(P.tests.filter(t => t.ex)); say(''); result('<p class="note">Back to the broken program. Your first result stays saved.</p>' + custom()); tab = 's'; pane(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Yes, replace my code'; } } });
 $('pane').addEventListener('change', e => { const i = e.target.dataset.slow; if (i === undefined) return; A.slowed = A.slowed.filter(x => x !== +i); if (e.target.checked) A.slowed.push(+i); save(A); });
 
 /* ---------- compiler ---------- */
@@ -166,8 +184,9 @@ async function load() {
   await new Promise((ok, no) => { cw.onerror = e => no(new Error(e.message || 'the compiler could not start')); cw.onmessage = ({ data }) => { if (data.ready) { say(''); ok(); } else if (data.fatal) { no(new Error(data.fatal)); waiting?.({ err: data.fatal }); } else waiting?.(data); }; cw.postMessage({ files }); });
 }
 const toolchain = () => tc ??= load().catch(e => { tc = null; say(''); throw e; });
-function say(t) { tcText = t; const s = $('say'); if (s) s.textContent = t; }
-async function compile(src) { await toolchain(); say('Compiling'); return new Promise(r => { waiting = r; cw.postMessage({ src }); }); }
+function say(t, c = '') { tcText = tc && !cw ? t : ''; $('say').textContent = t; $('say').className = c; $('strip').style.setProperty('--load', cw ? 0 : pct / 100); }
+let line = Promise.resolve(); // the compiler takes one program at a time
+function compile(src) { const r = line.then(async () => { await toolchain(); return new Promise(r => { waiting = r; cw.postMessage({ src }); }); }); line = r.catch(() => {}); return r; }
 const LIMIT = 3000;
 function runAll(wasm, inputs, each) { // each test gets 3 s; a stuck program is stopped and the rest continue
   return new Promise(done => { const out = []; let from = 0;
@@ -188,38 +207,120 @@ const tidy = s => s.replace(/\/usr\/include\/c\+\+\/v1\//g, '');
 function rules(src) { const sq = s => s.replace(/\s+/g, ' '), bare = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, ''); for (const r of P.rules || []) { if (r.must && !sq(src).includes(sq(r.must))) return r.msg; if (r.ban && new RegExp(r.ban).test(bare)) return r.msg; } return ''; }
 function flag(err) { marks.forEach(m => ed.removeLineClass?.(m, 'background', 'errline')); marks = []; for (const m of err.matchAll(/^main\.cpp:(\d+):\d+: error/gm)) if (ed.addLineClass) { ed.addLineClass(m[1] - 1, 'background', 'errline'); marks.push(m[1] - 1); } }
 async function build(src) {
-  result(`<h3 id="say">${esc(tcText || 'Compiling')}</h3>`);
-  let c; try { c = await compile(src); } catch (e) { result(`<h3 class="badt">The compiler could not start</h3><p>${esc(e.message)}</p><p>Reload the page and try again.</p>`); return null; }
-  flag(c.err || '');
-  if (!c.wasm) { const n = (c.err.match(/: error:/g) || []).length; result(`<h3 class="badt">Doesn't compile${n ? `, ${n} error${n > 1 ? 's' : ''}` : ''}</h3><pre>${esc(tidy(c.err))}</pre>`); return null; }
-  c.warn = c.err.includes('warning:') ? `<details><summary>Compiler warnings</summary><pre>${esc(tidy(c.err))}</pre></details>` : '';
+  let c; try { c = await compile(src); } catch (e) { say('The compiler could not start', 'badt'); result(`<p>${esc(e.message)}</p><p>Reload the page and try again.</p>`); return null; }
   return c;
 }
+function broken(c) { const n = (c.err.match(/: error:/g) || []).length; say(`Doesn't compile${n ? `, ${n} error${n > 1 ? 's' : ''}` : ''}`, 'badt'); result(`<pre>${esc(tidy(c.err))}</pre>${custom()}`); }
+const warned = c => c.err.includes('warning:') ? `<details><summary>Compiler warnings</summary><pre>${esc(tidy(c.err))}</pre></details>` : '';
 const lock = b => { busy = b; $('run').disabled = $('sub').disabled = b; };
-async function go(all) {
-  if (busy || !A) return; lock(true); const my = P, src = code(); A.code = src;
+const nap = ms => new Promise(r => setTimeout(r, ms)), still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* one segment per test; they fill as the tests pass */
+function segs(T, old = []) { $('segs').innerHTML = T.map((t, i) => `<span class="${old[i] ?? ''}" role="img">${i + 1}</span>`).join(''); T.forEach((t, i) => mark(i, old[i], t)); }
+function mark(i, s, t) { const el = $('segs').children[i]; if (!el) return; el.className = s || ''; el.setAttribute('aria-label', `${t.ex ? 'Example' : 'Test'} ${i + 1}${s === 'p' ? ' passed' : s === 'f' ? ' failed' : ''}`); el.title = el.getAttribute('aria-label'); }
+const noted = (n, of, sub) => { if (A.status !== 'open' && !sub) return; const r = A.runs, l = r[r.length - 1], x = { t: Math.round(A.secs), n, of, sub: sub ? 1 : 0 }; if (sub || !l || l.n !== n || l.of !== of) { r.push(x); if (r.length > 80) r.splice(1, 1); } };
+
+let seq = 0, soon, livePass = null;
+function later() { // the examples run by themselves shortly after the last edit
+  clearTimeout(soon); soon = setTimeout(() => { changes(); if (store.get('live') !== false && cw) go(false, true); }, 700);
+}
+async function go(all, live = false) {
+  if (busy || !A) return; if (!live) { clearTimeout(soon); changes(); lock(true); }
+  const my = P, src = code(), n0 = ++seq, gone = () => P !== my || seq !== n0; A.code = src;
   try {
     if (all) { A.submits++; save(A); }
-    const no = all && rules(src); if (no) { result(`<h3 class="badt">Not accepted</h3><p>${esc(no)}</p>`); return; }
-    const c = await build(src); if (!c || P !== my) return;
+    const no = all && rules(src); if (no) { say('Not accepted', 'badt'); result(`<p>${esc(no)}</p>` + custom()); snd('fail'); return; }
     const T = all ? my.tests : my.tests.filter(t => t.ex), v = T.map(() => null);
-    const chips = () => `<div class="chips">${v.map((x, i) => `<span class="${x === null ? '' : x ? 'p' : 'f'}">${T[i].ex ? 'Example' : 'Test'} ${i + 1}${x === null ? '' : x ? ' passed' : ' failed'}</span>`).join('')}</div>`;
-    result('<h3>Running</h3>' + chips());
-    const R = await runAll(c.wasm, T.map(t => t.in), (i, r) => { v[i] = r.status === 'ok' && same(r.out, T[i].out); if (P === my) result('<h3>Running</h3>' + chips()); });
-    if (P !== my) return;
+    if (!live) { segs(T); if (cw) say('Compiling'); }
+    const c = await build(src); if (!c || gone()) return; flag(c.err || '');
+    if (!c.wasm) { noted(0, T.length, all); if (live && document.activeElement?.id === 'cust') return; segs(T); livePass = null; broken(c); if (!live) snd('fail'); return; }
+    if (!live) say('Running');
+    const got = T.map(() => { let r; const p = new Promise(x => r = x); p.ok = r; return p; });
+    const all_ = runAll(c.wasm, T.map(t => t.in), (i, r) => { v[i] = r.status === 'ok' && same(r.out, T[i].out); got[i].ok(); });
+    if (!live) { const gap = still() ? 0 : Math.min(110, 900 / T.length); let up = 0;
+      for (let i = 0; i < T.length; i++) { await got[i]; if (gone()) return; mark(i, v[i] ? 'p' : 'f', T[i]); snd(v[i] ? 'pass' : 'miss', v[i] ? up++ : 0); if (gap) await nap(gap); } }
+    const R = await all_; if (gone()) return;
     const okAll = v.every(Boolean), n = v.filter(Boolean).length; let h = '';
-    if (all && okAll) { const first = A.status === 'open'; if (first) { A.status = 'solved'; A.done = Date.now(); } save(A); h = `<h3 class="good">All ${T.length} tests passed. ${first ? `Solved in ${mmss(A.secs)}.` : ''}</h3>`; tab = 'd'; pane(); $('pane').scrollTop = 0; }
-    else h = `<h3 class="${okAll ? 'good' : 'badt'}">${okAll ? 'Both examples pass. Submit to run the hidden tests.' : `${n} of ${T.length} passed`}</h3>`;
-    h += chips();
+    if (live) { const was = livePass ?? v.map(() => false), fresh = v.map((x, i) => x && !was[i]); segs(T, v.map(x => x ? 'p' : 'f')); fresh.forEach((x, i) => { if (!x) $('segs').children[i].classList.add('calm'); }); if (fresh.some(Boolean)) snd('pass', n); }
+    if (!all) livePass = v;
+    noted(n, T.length, all);
+    if (all && okAll) { const first = A.status === 'open'; if (first) { A.status = 'solved'; A.done = Date.now(); } save(A); say(`All ${T.length} tests passed`, 'good'); tab = 'd'; pane(); $('pane').scrollTop = 0; result(custom()); snd('win'); await sweep(); if (!gone()) win(first); return; }
+    say(okAll ? 'Examples pass. Submit to run the hidden tests.' : `${n} of ${T.length} passed`, okAll ? 'good' : 'badt'); if (all) { $('segs').classList.remove('shake'); void $('segs').offsetWidth; $('segs').classList.add('shake'); }
     T.forEach((t, i) => { if (v[i]) return; const r = R[i], open = t.ex || A.status !== 'open';
       h += open ? `<h3>${t.ex ? 'Example' : 'Test'} ${i + 1}${r.status === 'ok' ? '' : ' ' + esc(why(r))}</h3><div class="io"><div><span>Expected</span>${block(clip(t.out))}</div><div><span>Your output</span>${block(clip(r.out) || '(nothing)')}</div></div>` : r.status === 'ok' ? '' : `<p>Test ${i + 1} ${esc(why(r))}</p>`; });
     if (all && !okAll && T.every((t, i) => v[i] || !t.ex)) h += '<p class="note">The examples pass, so a hidden test hits a case they don\'t cover. Read the statement again for rules the examples never use.</p>';
-    result(h + c.warn + custom());
-  } catch (e) { console.warn(e); result(`<h3 class="badt">Something went wrong</h3><p>${esc(e.message)}</p>`); } finally { say(''); lock(false); }
+    if (live && document.activeElement?.id === 'cust') return;
+    result(h + warned(c) + custom());
+  } catch (e) { console.warn(e); if (!gone()) { say('Something went wrong', 'badt'); result(`<p>${esc(e.message)}</p>`); } } finally { if (!live) lock(false); }
 }
 const clip = s => { const l = norm(s); return l.length > 60 ? l.slice(0, 60).join('\n') + `\n... ${l.length - 60} more lines` : l.join('\n'); };
 $('run').onclick = () => go(false); $('sub').onclick = () => go(true);
 $('res').addEventListener('input', e => { if (e.target.id === 'cust') store.set('cust', e.target.value); });
 $('res').addEventListener('click', async e => { if (e.target.id !== 'crun' || busy) return; lock(true); const inp = $('cust').value;
-  try { const c = await build(code()); if (!c) return; const [r] = await runAll(c.wasm, [inp], () => {}); result(custom()); $('cd').open = true; $('cout').innerHTML = `<div class="lab">Output${r.status === 'ok' ? '' : ', then the program ' + esc(why(r))}</div>${block(clip(r.out) || '(nothing)')}`; } finally { lock(false); } });
+  try { say('Compiling'); const c = await build(code()); if (!c) return; say(''); const [r] = await runAll(c.wasm, [inp], () => {}); result(custom()); $('cd').open = true; $('cout').innerHTML = `<div class="lab">Output${r.status === 'ok' ? '' : ', then the program ' + esc(why(r))}</div>${block(clip(r.out) || '(nothing)')}`; } finally { lock(false); } });
+
+/* ---------- what you changed ---------- */
+function diff(a, b) { // groups of changed lines; spacing alone is not a change
+  a = a.split('\n'); b = b.split('\n'); const k = s => s.replace(/\s+/g, ''), A_ = a.map(k), B_ = b.map(k); let s = 0, x = a.length, y = b.length;
+  while (s < x && s < y && A_[s] === B_[s]) s++; while (x > s && y > s && A_[x - 1] === B_[y - 1]) { x--; y--; }
+  const w = y - s + 1, L = new Uint16Array((x - s + 1) * w); for (let i = x - s - 1; i >= 0; i--) for (let j = w - 2; j >= 0; j--) L[i * w + j] = A_[s + i] === B_[s + j] ? L[(i + 1) * w + j + 1] + 1 : Math.max(L[(i + 1) * w + j], L[i * w + j + 1]);
+  const out = []; let i = 0, j = 0, g = null; while (i < x - s || j < w - 1) {
+    if (i < x - s && j < w - 1 && A_[s + i] === B_[s + j]) { i++; j++; g = null; continue; }
+    if (!g) out.push(g = { at: s + j, old: [], now: [] });
+    if (j >= w - 1 || (i < x - s && L[(i + 1) * w + j] >= L[i * w + j + 1])) g.old.push(a[s + i++]); else g.now.push(b[s + j++]); }
+  return out.map(g => ({ ...g, old: g.old.filter(l => l.trim()), lines: g.now.map((l, q) => g.at + q) , now: g.now.filter(l => l.trim()) })).filter(g => g.old.length || g.now.length);
+}
+let changed = [];
+function changes() { if (!P || !ed.addLineClass) return; changed.forEach(h => ed.removeLineClass(h, 'gutter', 'chg')); changed = [];
+  for (const g of diff(P.src, code())) for (const l of g.lines.length ? g.lines : [Math.min(g.at, ed.lineCount() - 1)]) changed.push(ed.addLineClass(l, 'gutter', 'chg')); }
+async function sweep() { // the repaired lines light up one after another
+  if (!ed.addLineClass || still()) return; const L = [...changed]; if (!L.length) return nap(300);
+  ed.scrollIntoView({ line: ed.getLineNumber(L[0]) ?? 0, ch: 0 }, 120); const gap = Math.min(90, 600 / L.length);
+  for (const h of L) { ed.addLineClass(h, 'background', 'fixed'); await nap(gap); } await nap(650); L.forEach(h => ed.removeLineClass(h, 'background', 'fixed')); }
+
+/* ---------- the result screen ---------- */
+function unwin() { $('win').hidden = true; $('solve').classList.remove('won'); }
+function win(first) {
+  const D = diff(P.src, A.code), n = D.reduce((s, g) => s + Math.max(g.old.length, g.now.length), 0), aim = P.target * 60, list = P.date && days.find(d => d.date === P.date)?.problems || [];
+  const best = Object.values(tries).filter(t => t.id !== A.id && t.level === P.level && t.status === 'solved' && t.secs).map(t => t.secs), pb = first && best.length && A.secs < Math.min(...best);
+  const next = [...list, ...picks].find(p => p.id !== A.id && !over(p)) || Object.values(bonus).sort((a, b) => a.id < b.id ? -1 : 1).find(p => !tries[p.id]);
+  const said = !first ? 'Fixed again. Your first time is the one that counts.' : pb ? `Your fastest ${P.level} one yet, ${mmss(Math.min(...best) - A.secs)} quicker than before.` : A.secs <= aim ? `${mmss(aim - A.secs)} under the target.` : `${mmss(A.secs - aim)} over the target.`;
+  const stat = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`, r = A.runs || [], end = Math.max(A.secs, 1);
+  const pts = [[0, 0], ...r.map(x => [Math.min(100, x.t / end * 100), x.of ? x.n / x.of * 100 : 0])];
+  const path = pts.map(([x, y], i) => (i ? `H${x}V` : `M${x} `) + (100 - y)).join('');
+  $('win').innerHTML = `<div class="head"><div><h2 tabindex="-1" id="wh">${esc(P.title)}, fixed</h2><p>${said}</p></div><div class="acts">${next ? `<button id="next" class="go" data-p="${esc(next.id)}">Next: ${esc(next.title)}</button>` : ''}<button id="deb">Debrief</button><button id="all" class="quiet">All problems</button></div></div>
+  <div class="sum"><dl>${stat('time', `<strong id="big">${mmss(A.secs)}</strong>`)}${stat('target', mmss(aim))}${stat('submissions', A.submits)}${stat('hints', A.hints)}${stat('lines changed', n)}</dl>
+  ${r.length > 1 ? `<figure><div class="plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="${path}"/></svg>${r.filter(x => x.sub).map(x => `<i style="left:${Math.min(100, x.t / end * 100)}%;top:${100 - (x.of ? x.n / x.of * 100 : 0)}%" title="Submission, ${x.n} of ${x.of} passed"></i>`).join('')}</div><figcaption><span>0:00</span><span>share of tests passing, dots are submissions</span><span>${mmss(A.secs)}</span></figcaption></figure>` : ''}</div>
+  <div class="both"><section><h3>Your fix</h3><div class="df">${D.map(g => `<div><small>line ${g.at + 1}</small>${g.old.map(l => `<del>${esc(l.trim())}</del>`).join('')}${g.now.map(l => `<ins>${esc(l.trim())}</ins>`).join('')}</div>`).join('') || '<p class="note">No lines changed.</p>'}</div></section>
+  <section><h3>Which bugs slowed you down?</h3><div class="slow">${P.bugs.map((b, i) => `<button data-slow="${i}" aria-pressed="${A.slowed.includes(i)}"><b>${esc(b.title)}</b><small>${esc(b.tag)}</small></button>`).join('')}</div></section></div>
+  <p class="keys">${next ? '<kbd>enter</kbd> next problem ' : ''}<kbd>esc</kbd> all problems</p>`;
+  $('win').hidden = false; $('solve').classList.add('won'); scrollTo(0, 0); $('win').scrollTop = 0; $('wh').focus({ preventScroll: true });
+  if (!still() && first) { const t0 = performance.now(), to = A.secs, el = $('big'); (function up() { const k = Math.min(1, (performance.now() - t0) / 700); el.textContent = mmss(to * (1 - (1 - k) ** 3)); if (k < 1 && el.isConnected) requestAnimationFrame(up); })(); }
+}
+$('win').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'all') location.hash = ''; if (b.id === 'deb') { unwin(); tab = 'd'; pane(); ed.refresh?.(); $('t-d').focus(); }
+  if (b.dataset.slow) { const i = +b.dataset.slow, on = !A.slowed.includes(i); A.slowed = A.slowed.filter(x => x !== i); if (on) A.slowed.push(i); b.setAttribute('aria-pressed', on); save(A); pane(); } });
+
+/* ---------- typing feel: gliding caret, quiet header, sound ---------- */
+function caret() {
+  if (!ed.cursorCoords) return; const c = document.createElement('div'); c.id = 'caret'; ed.display.cursorDiv.parentNode.append(c); let t;
+  const put = () => { const p = ed.cursorCoords(null, 'div'); c.style.transform = `translate(${p.left}px,${p.top}px)`; c.style.height = p.bottom - p.top + 'px'; c.classList.add('on'); clearTimeout(t); t = setTimeout(() => c.classList.remove('on'), 500); };
+  ed.on('cursorActivity', put); ed.on('refresh', put); ed.on('focus', put);
+  ed.on('keydown', (_, e) => { if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter') { if (!e.ctrlKey && !e.metaKey) { document.body.classList.add('typing'); if (store.get('snd') === 'keys') snd('key'); } } });
+  ed.on('blur', () => document.body.classList.remove('typing'));
+}
+addEventListener('mousemove', e => { if (e.movementX || e.movementY) document.body.classList.remove('typing'); });
+let ac; const SND = { results: 'sound: results', keys: 'sound: keys too', off: 'sound: off' };
+const mode = () => SND[store.get('snd')] ? store.get('snd') : 'results';
+function snd(k, up = 0) {
+  if (mode() === 'off') return; try { ac ??= new AudioContext(); if (ac.state === 'suspended') ac.resume();
+    const note = (f, at, len, vol, type = 'triangle') => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len); };
+    const S = [0, 2, 4, 7, 9], hz = i => 392 * 2 ** ((S[i % 5] + 12 * Math.floor(i / 5)) / 12);
+    if (k === 'pass') note(hz(Math.min(up, 12)), 0, .16, .09); if (k === 'miss') note(130, 0, .14, .1); if (k === 'fail') { note(147, 0, .16, .1); note(110, .09, .22, .1); }
+    if (k === 'key') note(1500 + Math.random() * 300, 0, .025, .035, 'square'); if (k === 'win') [523, 659, 784, 1047].forEach((f, i) => note(f, i * .075, .5, .08)); } catch {}
+}
+const opts = () => { $('snd').textContent = SND[mode()]; $('live').textContent = store.get('live') === false ? 'auto-run: off' : 'auto-run: on'; };
+$('snd').onclick = () => { const k = Object.keys(SND); store.set('snd', k[(k.indexOf(mode()) + 1) % 3]); opts(); snd('pass', 2); };
+$('live').onclick = () => { store.set('live', store.get('live') === false); opts(); if (A && store.get('live')) later(); };
+opts();
 route(); boot();

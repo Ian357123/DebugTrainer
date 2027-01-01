@@ -180,7 +180,7 @@ function show() {
   const m = /^#guide(?:-(\w+))?$/.exec(location.hash);
   if (!m) { if (!page.hidden) { page.hidden = true; document.title = title; scrollTo(0, 0); } return; }
   if (!built) build();
-  const fresh = page.hidden; home.hidden = solve.hidden = true; page.hidden = false; document.title = 'Strategy, Bug Gym';
+  const fresh = page.hidden; home.hidden = solve.hidden = true; page.hidden = false; document.title = 'Strategy, Debug Trainer';
   const s = m[1] && document.getElementById('guide-' + m[1]);
   if (s) { s.scrollIntoView(); s.querySelector('h2').focus({ preventScroll: true }); } else if (fresh || !m[1]) scrollTo(0, 0);
 }

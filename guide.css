@@ -9,7 +9,7 @@
 .gbody section{scroll-margin-top:20px}.gbody section+section{margin-top:72px}
 .gbody h2{font-size:30px;margin-bottom:16px;outline:0}.gbody h3{font-size:19px;margin:0 0 6px}
 .gbody p,.gbody ul{max-width:68ch;margin:0 0 14px}.gbody ul{padding-inline-start:20px}.gbody li{margin-bottom:8px}
-.gbody a{color:var(--redink);text-underline-offset:3px}
+.gbody a{color:var(--mainink);text-underline-offset:3px}
 .gbody pre{max-height:none;white-space:pre-wrap;tab-size:4}
 .gbody section>pre{max-width:68ch}
 .gbody ol+h3,.gbody section>h3{margin-top:32px}
