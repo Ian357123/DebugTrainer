@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Debug Trainer</title>
-<meta name="claude:search" content="Daily debugging practice in C++. Each day brings three easy broken programs and a medium one, each week a hard one, plus bonus problems on request, in the style of the AcadNet IS olympiad section. You read the statement, fix the code in the editor, run it against tests in the browser and see which bug types slow you down. Each fix gets instant feedback and a results screen with time, runs and the lines changed. Minimal charcoal or pale grey look with one yellow accent, in the spirit of Monkeytype; a coding judge, but for debugging.">
+<meta name="claude:search" content="Daily debugging practice in C++. Each day brings three easy broken programs and a medium one, each week a hard one, plus bonus problems on request, in the style of the AcadNet IS olympiad section. You read the statement, fix the code in the editor, run it against tests in the browser and see which bug types slow you down. Each fix gets instant feedback and a results screen with time, runs and the lines changed. Minimal animated look with 14 colour themes, from charcoal and yellow to terminal green and sakura, in the spirit of Monkeytype; a coding judge, but for debugging.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23323437'/%3E%3Cpath d='M7 10l6 6-6 6M16 23h9' fill='none' stroke='%23e2b714' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300;400;500&family=Roboto+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="guide.css">
-<script>if(!window.claude){let t;try{t=JSON.parse(localStorage.getItem('bg:theme'))}catch{}document.documentElement.dataset.theme=t||'dark'}</script>
+<script src="themes.js"></script>
 </head><body>
 <main id="home">
- <nav class="wrap bar1"><a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9l7 7-7 7M15 24h12"/></svg>debug trainer</a><span id="streak"></span><button id="theme" class="quiet" hidden>Theme</button></nav>
+ <nav class="wrap bar1"><a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9l7 7-7 7M15 24h12"/></svg>debug trainer</a><span id="streak"></span><button class="quiet th">Themes</button></nav>
  <header class="wrap hero now"><h1 id="ht">Loading today's set</h1><p id="hp"></p><div id="cfg" role="group" aria-label="Problems of the day"></div></header>
  <div class="wrap" id="stage"></div>
  <section class="wrap" id="bonus"><h2>Bonus problems</h2><p class="note" id="bn"></p><div class="row" id="ask"></div><div class="row" id="blist"></div></section>
@@ -21,11 +21,12 @@
  <section class="wrap" id="move" hidden><h2>Move your progress</h2><p class="note">Your progress is kept in this browser. Copy it to carry it to another device, or to send it to Claude so the next sets fit you better.</p><div class="row"><button id="copy">Copy progress</button><button id="paste">Paste progress</button></div><div id="pbox" hidden><textarea id="ptext" aria-label="Copied progress" spellcheck="false"></textarea><button id="pgo" class="go">Add it here</button></div><p id="pmsg" class="note" role="status"></p></section>
 </main>
 <div id="solve" hidden>
- <header class="top"><button id="back" class="quiet" aria-label="All problems">&larr;</button><h1 id="pt"></h1><small id="pg"></small><span class="opts"><button id="live" class="quiet"></button><button id="snd" class="quiet"></button></span><time id="clock">0:00</time><button id="run" title="Ctrl+Enter">Run examples</button><button id="sub" class="go" title="Ctrl+Shift+Enter">Submit</button></header>
+ <header class="top"><button id="back" class="quiet" aria-label="All problems">&larr;</button><h1 id="pt"></h1><small id="pg"></small><span class="opts"><button class="quiet th">themes</button><button id="live" class="quiet"></button><button id="snd" class="quiet"></button></span><i id="pace" aria-hidden="true"></i><time id="clock">0:00</time><button id="run" title="Ctrl+Enter">Run examples</button><button id="sub" class="go" title="Ctrl+Shift+Enter">Submit</button></header>
  <div class="cols"><div class="left"><div class="tabs" role="tablist"><button role="tab" id="t-s">Statement</button><button role="tab" id="t-h">Hints</button><button role="tab" id="t-d">Debrief</button><button class="sp quiet" id="lang">English</button></div><div id="pane" tabindex="0"></div></div>
  <div class="right"><div id="ed"></div><div id="strip"><div id="segs"></div><p id="say" role="status"></p></div><div id="res"></div></div></div>
  <section id="win" hidden aria-label="Result"></section>
 </div>
+<dialog id="tp" aria-label="Themes"><input id="tq" type="text" placeholder="Search themes" aria-label="Search themes" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="tl"><div id="tl" role="listbox" aria-label="Themes"></div><div class="tf"><button id="fxb" class="quiet"></button><button id="rnd" class="quiet">surprise me</button></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
