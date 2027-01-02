@@ -318,5 +318,54 @@
     "peek": "class Party {\n  map<string, int> numbers; // name -> number of the person\n  vector<int> leader;       // whom each person follows; a group's leader follows himself\n  vector<int> members;      // size of the group, kept only for leaders\n\n  int numberOf(const string &name)\n  {\n    if (numbers.count(name) == 0) {\n      int next = leader.size();\n      numbers[name] = next;\n      leader.push_back(next);"
    }
   ]
+ },
+ "2027-01-02": {
+  "problems": [
+   {
+    "id": "2027-01-02-1",
+    "title": "Sport Diary",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 6,
+    "lines": 45,
+    "peek": "bool isDigit(char c)\n{\n  return c >= '0' && c <= '9';\n}\n\n// turns 3S2RS into SSSRRS\nstring expand(const string &log)\n{\n  string days;\n  int number = 0;\n"
+   },
+   {
+    "id": "2027-01-02-2",
+    "title": "Holiday Buses",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 7,
+    "lines": 38,
+    "peek": "int toMinutes(const string &t)\n{\n  return stoi(t.substr(0, 2)) * 60 + stoi(t.substr(3, 2));\n}\n\nint main()\n{\n  string firstBus, lastTime;\n  int every, people;\n  cin >> firstBus >> lastTime >> every >> people;\n"
+   },
+   {
+    "id": "2027-01-02-3",
+    "title": "Sleep Tracker",
+    "level": "easy",
+    "style": "Local stage, grades 11-12",
+    "target": 8,
+    "lines": 43,
+    "peek": "struct Nap {\n  int start;\n  int end;\n};\n\nbool earlier(const Nap &a, const Nap &b)\n{\n  return a.start < b.start;\n}\n\nint main()"
+   },
+   {
+    "id": "2027-01-02-4",
+    "title": "Holiday Homework",
+    "level": "medium",
+    "style": "County stage, grades 11-12",
+    "target": 16,
+    "lines": 91,
+    "peek": "struct Task {\n  int days = 0;\n  int start = 0;            // the earliest day it can begin\n  int waitingFor = 0;       // how many unfinished tasks it depends on\n  vector<string> unlocks;   // the tasks that depend on it\n};\n\nclass Planner {\n  map<string, Task> tasks;\n  vector<string> order;\n"
+   },
+   {
+    "id": "2027-01-02-5",
+    "title": "The Chess Referee",
+    "level": "hard",
+    "style": "National stage, grades 11-12",
+    "target": 35,
+    "lines": 256,
+    "peek": "const int SIZE = 8;\n\nstruct Square {\n  int row;    // 0 is row 1 of the board\n  int column; // 0 is column a\n};\n\nclass Piece {\n  bool white;\n\npublic:"
+   }
+  ]
  }
 }
